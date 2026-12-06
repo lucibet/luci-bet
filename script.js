@@ -1,7 +1,7 @@
 // ==================== 1. YOUR EXACT 12 FUNCTIONAL GAMES ====================
 // Exact folder names for VS Code: Keno, Aviator, Bingo, Cards, Chicken, MegaBlock, AviaMaster, Hit, RabbitRoad, Mines, FishRoad, Penalty
 const activeGames = [
-    { name: "Keno", folder: "Keno", sub: "100X LUCKY BALLS", c1: "#e53935", c2: "#3b0505", theme: "keno" },
+    { name: "keno", folder: "keno", sub: "100X LUCKY BALLS", c1: "#e53935", c2: "#3b0505", theme: "keno" },
     { name: "aviator", folder: "aviator", sub: "187X CRASH FLY", c1: "#d50000", c2: "#240204", theme: "aviator" },
     { name: "bingo", folder: "bingo", sub: "MEGA JACKPOT", c1: "#1e88e5", c2: "#051938", theme: "bingo" },
     { name: "cards", folder: "cards", sub: "HIGH LOW VIP", c1: "#2e7d32", c2: "#062109", theme: "cards" },
