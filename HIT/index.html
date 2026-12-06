@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIT SLOT</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #140508;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hit-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% 25%, #6b0f1a 0%, #36070d 62%, #190306 100%);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #4c1119;
+      border-right: 1px solid #4c1119;
+      position: relative;
+    }
+
+    .hit-top {
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .hit-coins-pill {
+      background: rgba(24, 6, 9, 0.85);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #fde68a;
+    }
+
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .round-icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(20, 4, 7, 0.85);
+      color: #f8fafc;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .jackpot-board {
+      padding: 4px 12px 8px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .jp-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .jp-box {
+      border-radius: 9px;
+      padding: 5px 8px;
+      text-align: center;
+      border: 2px solid #facc15;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .jp-grand { background: linear-gradient(180deg, #ef4444 0%, #991b1b 100%); }
+    .jp-major { background: linear-gradient(180deg, #22c55e 0%, #15803d 100%); }
+    .jp-minor { background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%); }
+    .jp-mini  { background: linear-gradient(180deg, #a855f7 0%, #6b21a8 100%); }
+
+    .jp-title {
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #fef08a;
+    }
+
+    .jp-mult {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .center-coin-emblem {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 65%, #b45309 100%);
+      border: 3px solid #fffbeb;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #991b1b;
+    }
+
+    .coin-count-num {
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .coin-sub-lbl {
+      font-size: 0.58rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+      color: #7c2d12;
+    }
+
+    .reel-frame {
+      margin: 2px 14px 8px;
+      background: linear-gradient(180deg, #facc15 0%, #ca8a04 100%);
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.65);
+    }
+
+    .reel-grid {
+      background: #24060b;
+      border-radius: 12px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .slot-cell {
+      height: 88px;
+      background: radial-gradient(circle at 50% 40%, #450b14 0%, #26050a 100%);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .slot-cell.win-glow {
+      border-color: #facc15;
+      box-shadow: inset 0 0 16px rgba(250, 204, 21, 0.6);
+    }
+
+    .sym-seven {
+      font-size: 2.3rem;
+      font-weight: 900;
+      font-style: italic;
+      color: #ef4444;
+      text-shadow: 0 2px 0 #fef08a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .sym-wild-tag {
+      background: #facc15;
+      color: #1f1204;
+      font-size: 0.55rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-top: 2px;
+      font-style: normal;
+    }
+
+    .sym-fruit {
+      font-size: 2.2rem;
+      line-height: 1;
+    }
+
+    .sym-coin {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef9c3, #facc15 60%, #ca8a04 100%);
+      border: 2px dashed #fef08a;
+      color: #9a3412;
+      font-weight: 900;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-ticker {
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fde68a;
+      padding: 2px 10px 6px;
+    }
+
+    .hit-controls {
+      margin-top: auto;
+      background: rgba(16, 4, 7, 0.94);
+      border-top: 1px solid rgba(250, 204, 21, 0.25);
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .spin-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto auto auto;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .small-ctrl-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #4b5563;
+      background: #1f242d;
+      color: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .bet-pill {
+      background: #1f242d;
+      border: 1px solid #374151;
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bet-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: #374151;
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .bet-center-txt {
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    .bet-mini-lbl {
+      font-size: 0.56rem;
+      font-weight: 800;
+      color: #9ca3af;
+      letter-spacing: 0.5px;
+    }
+
+    .bet-main-num {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .big-spin-btn {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid #facc15;
+      background: radial-gradient(circle at 35% 30%, #ec4899, #9d174d);
+      color: #ffffff;
+      font-size: 1.55rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .wallet-footer-bar {
+      background: #0d0305;
+      border: 1px solid #2b1015;
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Scrollable Balance Drawer ("ሸብሸብ ባላንስ") */
+    .scroll-balance-box {
+      max-height: 54px;
+      overflow-y: auto;
+      padding-right: 4px;
+      scrollbar-width: thin;
+      scrollbar-color: #7c2d12 #1a0609;
+    }
+
+    .footer-lbl {
+      font-size: 0.58rem;
+      font-weight: 800;
+      color: #9ca3af;
+      letter-spacing: 0.6px;
+    }
+
+    .footer-val {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .bal-sub-line {
+      font-size: 0.68rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .footer-val.win-txt {
+      color: #facc15;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="hit-shell">
+    <header class="hit-top">
+      <div class="hit-coins-pill">HIT COINS <span id="topCoinsNum">2</span></div>
+      <div class="top-right-group">
+        <button type="button" class="round-icon-btn" id="muteBtn" title="Sound">M</button>
+        <button type="button" class="round-icon-btn" id="infoBtn" title="Info">i</button>
+      </div>
+    </header>
+
+    <section class="jackpot-board">
+      <div class="jp-col">
+        <div class="jp-box jp-grand">
+          <div class="jp-title">GRAND</div>
+          <div class="jp-mult">x1000</div>
+        </div>
+        <div class="jp-box jp-minor">
+          <div class="jp-title">MINOR</div>
+          <div class="jp-mult">x50</div>
+        </div>
+      </div>
+
+      <div class="center-coin-emblem">
+        <div class="coin-count-num" id="centerCoinsNum">2</div>
+        <div class="coin-sub-lbl">HIT COINS</div>
+      </div>
+
+      <div class="jp-col">
+        <div class="jp-box jp-major">
+          <div class="jp-title">MAJOR</div>
+          <div class="jp-mult">x150</div>
+        </div>
+        <div class="jp-box jp-mini">
+          <div class="jp-title">MINI</div>
+          <div class="jp-mult">x25</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="reel-frame">
+      <div class="reel-grid" id="reelGrid"></div>
+    </div>
+
+    <div class="info-ticker" id="tickerText">Tap SPIN to play · 3 Coins trigger Hold and Spin!</div>
+
+    <section class="hit-controls">
+      <div class="spin-row">
+        <button type="button" class="small-ctrl-btn" id="menuBtn" title="Menu">=</button>
+
+        <div class="bet-pill">
+          <button type="button" class="bet-step-btn" id="betMinusBtn">-</button>
+          <div class="bet-center-txt">
+            <div class="bet-mini-lbl">BET</div>
+            <div class="bet-main-num" id="betAmountText">5.00 ETB</div>
+          </div>
+          <button type="button" class="bet-step-btn" id="betPlusBtn">+</button>
+        </div>
+
+        <button type="button" class="big-spin-btn" id="spinBtn">SPIN</button>
+
+        <button type="button" class="small-ctrl-btn" id="autoBtn" title="Auto">A</button>
+        <button type="button" class="small-ctrl-btn" id="turboBtn" title="Turbo">T</button>
+      </div>
+
+      <div class="wallet-footer-bar">
+        <div class="scroll-balance-box" id="scrollBalanceBox">
+          <div class="footer-lbl">BALANCE</div>
+          <div class="footer-val" id="balanceText">0.00 ETB</div>
+          <div class="bal-sub-line">Available: 0.00 ETB</div>
+          <div class="bal-sub-line">Bonus: 0.00 ETB</div>
+        </div>
+
+        <div>
+          <div class="footer-lbl" style="text-align:right;">WIN</div>
+          <div class="footer-val win-txt" id="winText">0.00 ETB</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var balance = 0.0;
+      var bet = 5.0;
+      var lastWin = 0.0;
+      var hitCoins = 2;
+      var isSpinning = false;
+      var autoSpin = false;
+      var turboMode = false;
+      var muted = true;
+      var autoTimer = null;
+
+      var SYMBOLS = [
+        { id: "wild7", kind: "wild7", payout: 10 },
+        { id: "apple", kind: "fruit", emoji: "\uD83C\uDF4E", payout: 2 },
+        { id: "orange", kind: "fruit", emoji: "\uD83C\uDF4A", payout: 2 },
+        { id: "watermelon", kind: "fruit", emoji: "\uD83C\uDF49", payout: 3 },
+        { id: "lemon", kind: "fruit", emoji: "\uD83C\uDF4B", payout: 1.5 },
+        { id: "grapes", kind: "fruit", emoji: "\uD83C\uDF47", payout: 2.5 },
+        { id: "coin", kind: "coin", label: "x10", payout: 10 }
+      ];
+
+      var board = [
+        SYMBOLS[0], SYMBOLS[2], SYMBOLS[1],
+        SYMBOLS[3], SYMBOLS[4], SYMBOLS[5],
+        SYMBOLS[0], SYMBOLS[5], SYMBOLS[6]
+      ];
+
+      function buildCellNode(sym, isWin) {
+        var cell = document.createElement("div");
+        cell.className = "slot-cell" + (isWin ? " win-glow" : "");
+
+        if (sym.kind === "wild7") {
+          var sevenBox = document.createElement("div");
+          sevenBox.className = "sym-seven";
+          sevenBox.textContent = "7";
+          var tag = document.createElement("span");
+          tag.className = "sym-wild-tag";
+          tag.textContent = "WILD";
+          sevenBox.appendChild(tag);
+          cell.appendChild(sevenBox);
+          return cell;
+        }
+
+        if (sym.kind === "coin") {
+          var coinBox = document.createElement("div");
+          coinBox.className = "sym-coin";
+          coinBox.textContent = sym.label;
+          cell.appendChild(coinBox);
+          return cell;
+        }
+
+        var fruitBox = document.createElement("div");
+        fruitBox.className = "sym-fruit";
+        fruitBox.textContent = sym.emoji;
+        cell.appendChild(fruitBox);
+        return cell;
+      }
+
+      function renderGrid(winIndices) {
+        var grid = document.getElementById("reelGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        for (var i = 0; i < 9; i++) {
+          var isWin = !!(winIndices && winIndices.indexOf(i) !== -1);
+          grid.appendChild(buildCellNode(board[i], isWin));
+        }
+      }
+
+      function syncHitUI() {
+        var formattedBal = balance.toFixed(2) + " ETB";
+        document.getElementById("balanceText").textContent = formattedBal;
+        document.getElementById("scrollBalanceBox").innerHTML =
+          '<div class="footer-lbl">BALANCE</div>' +
+          '<div class="footer-val" id="balanceText">' + formattedBal + "</div>" +
+          '<div class="bal-sub-line">Available: ' + formattedBal + "</div>" +
+          '<div class="bal-sub-line">Bonus: 0.00 ETB</div>';
+
+        document.getElementById("betAmountText").textContent = bet.toFixed(2) + " ETB";
+        document.getElementById("winText").textContent = lastWin.toFixed(2) + " ETB";
+        document.getElementById("topCoinsNum").textContent = String(hitCoins);
+        document.getElementById("centerCoinsNum").textContent = String(hitCoins);
+
+        document.getElementById("turboBtn").style.background = turboMode ? "#15803d" : "#1f242d";
+        document.getElementById("autoBtn").style.background = autoSpin ? "#b45309" : "#1f242d";
+      }
+
+      function stepBet(delta) {
+        if (isSpinning) return;
+        bet = Math.max(1, Math.min(500, Number((bet + delta).toFixed(2))));
+        syncHitUI();
+      }
+
+      function randomSymbol() {
+        var r = Math.random();
+        if (r < 0.14) return SYMBOLS[0];
+        if (r < 0.26) return SYMBOLS[6];
+        var idx = 1 + Math.floor(Math.random() * 5);
+        return SYMBOLS[idx];
+      }
+
+      function evaluateBoard() {
+        var lines = [
+          [0, 1, 2],
+          [3, 4, 5],
+          [6, 7, 8],
+          [0, 4, 8],
+          [2, 4, 6]
+        ];
+        var totalWin = 0;
+        var winningCells = [];
+        var coinsFound = 0;
+
+        for (var c = 0; c < 9; c++) {
+          if (board[c].kind === "coin") coinsFound += 1;
+        }
+        if (coinsFound > 0) {
+          hitCoins += coinsFound;
+        }
+
+        for (var l = 0; l < lines.length; l++) {
+          var line = lines[l];
+          var a = board[line[0]];
+          var b = board[line[1]];
+          var d = board[line[2]];
+
+          var base = a.kind === "wild7" ? b : a;
+          if (base.kind === "wild7") base = d;
+
+          var matchA = a.id === base.id || a.kind === "wild7";
+          var matchB = b.id === base.id || b.kind === "wild7";
+          var matchD = d.id === base.id || d.kind === "wild7";
+
+          if (matchA && matchB && matchD) {
+            totalWin += bet * base.payout;
+            winningCells.push(line[0], line[1], line[2]);
+          }
+        }
+
+        if (coinsFound >= 3) {
+          totalWin += bet * 5;
+        }
+
+        lastWin = Number(totalWin.toFixed(2));
+        balance = Number((balance + lastWin).toFixed(2));
+
+        document.getElementById("tickerText").textContent =
+          lastWin > 0
+            ? "WIN +" + lastWin.toFixed(2) + " ETB"
+            : "No win · HIT COINS: " + hitCoins;
+
+        renderGrid(winningCells);
+        syncHitUI();
+      }
+
+      function spinOnce() {
+        if (isSpinning) return;
+        if (bet > balance) {
+          autoSpin = false;
+          syncHitUI();
+          document.getElementById("tickerText").textContent =
+            "Balance: 0.00 ETB";
+          return;
+        }
+        balance = Number((balance - bet).toFixed(2));
+        lastWin = 0.0;
+        isSpinning = true;
+        syncHitUI();
+        document.getElementById("tickerText").textContent = "Spinning...";
+
+        var ticks = turboMode ? 4 : 8;
+        var intervalMs = turboMode ? 45 : 70;
+        var count = 0;
+
+        var timer = setInterval(function () {
+          for (var i = 0; i < 9; i++) {
+            board[i] = randomSymbol();
+          }
+          renderGrid([]);
+          count += 1;
+          if (count >= ticks) {
+            clearInterval(timer);
+            isSpinning = false;
+            evaluateBoard();
+
+            if (autoSpin) {
+              autoTimer = setTimeout(function () {
+                if (autoSpin) spinOnce();
+              }, turboMode ? 220 : 500);
+            }
+          }
+        }, intervalMs);
+      }
+
+      document.getElementById("betMinusBtn").addEventListener("click", function () { stepBet(-1); });
+      document.getElementById("betPlusBtn").addEventListener("click", function () { stepBet(1); });
+      document.getElementById("spinBtn").addEventListener("click", spinOnce);
+
+      document.getElementById("autoBtn").addEventListener("click", function () {
+        autoSpin = !autoSpin;
+        syncHitUI();
+        if (autoSpin && !isSpinning) spinOnce();
+        else if (!autoSpin && autoTimer) clearTimeout(autoTimer);
+      });
+
+      document.getElementById("turboBtn").addEventListener("click", function () {
+        turboMode = !turboMode;
+        syncHitUI();
+      });
+
+      document.getElementById("muteBtn").addEventListener("click", function () {
+        muted = !muted;
+        document.getElementById("muteBtn").textContent = muted ? "M" : "S";
+      });
+
+      document.getElementById("infoBtn").addEventListener("click", function () {
+        document.getElementById("tickerText").textContent = "3 matching or WILD 7s pay";
+      });
+
+      document.getElementById("menuBtn").addEventListener("click", function () {
+        document.getElementById("tickerText").textContent = "Tap SPIN to play";
+      });
+
+      renderGrid([]);
+      syncHitUI();
+    })();
+  </script>
+</body>
+</html>

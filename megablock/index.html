@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEGABLOCK</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0b0e13;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mega-shell {
+      width: 100%;
+      max-width: 450px;
+      min-height: 100vh;
+      background: #14171d;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #242933;
+      border-right: 1px solid #242933;
+    }
+
+    /* Sky & Building Stage */
+    .sky-stage {
+      position: relative;
+      height: 445px;
+      background: linear-gradient(180deg, #9dd7f5 0%, #c6e9fb 65%, #dff3fd 100%);
+      overflow: hidden;
+    }
+
+    .mega-logo {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: #facc15;
+      text-shadow: 0 2px 0 #1e293b, -1px -1px 0 #1e293b, 1px -1px 0 #1e293b, -1px 1px 0 #1e293b, 1px 1px 0 #1e293b;
+      z-index: 15;
+    }
+
+    .mega-logo span {
+      color: #f97316;
+    }
+
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .cloud::before,
+    .cloud::after {
+      content: "";
+      position: absolute;
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 50%;
+    }
+
+    .cloud-1 {
+      width: 84px;
+      height: 28px;
+      top: 90px;
+      left: 56px;
+    }
+    .cloud-1::before {
+      width: 38px;
+      height: 38px;
+      top: -18px;
+      left: 12px;
+    }
+    .cloud-1::after {
+      width: 28px;
+      height: 28px;
+      top: -12px;
+      right: 12px;
+    }
+
+    /* City Skyline Silhouette */
+    .skyline {
+      position: absolute;
+      bottom: 34px;
+      left: 0;
+      right: 0;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 0 18px;
+      z-index: 1;
+      opacity: 0.45;
+    }
+
+    .sil-bldg {
+      background: #89bfd9;
+      border-radius: 2px 2px 0 0;
+    }
+
+    /* Left Odd Ladder */
+    .odd-ladder {
+      position: absolute;
+      top: 86px;
+      bottom: 52px;
+      left: 24px;
+      width: 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 12;
+    }
+
+    .odd-ladder::before {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      left: 50%;
+      width: 3px;
+      background: rgba(100, 116, 139, 0.45);
+      transform: translateX(-50%);
+    }
+
+    .ladder-arrow {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      color: #475569;
+      font-size: 0.65rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .ladder-step {
+      position: relative;
+      z-index: 2;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #0f172a, -1px -1px 0 #0f172a, 1px -1px 0 #0f172a, -1px 1px 0 #0f172a, 1px 1px 0 #0f172a;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .ladder-step.active {
+      color: #facc15;
+      transform: scale(1.1);
+    }
+
+    /* Center Multiplier Display */
+    .center-mult {
+      position: absolute;
+      top: 155px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.15rem;
+      font-weight: 900;
+      font-style: italic;
+      color: #ffffff;
+      text-shadow: 0 3px 0 #1e3a5f, -2px -2px 0 #1e3a5f, 2px -2px 0 #1e3a5f, -2px 2px 0 #1e3a5f, 2px 2px 0 #1e3a5f;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* Crane Hook & Cable */
+    .
+    crane-pivot {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 26px;
+      height: 26px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #78350f;
+      z-index: 14;
+    }
+
+    .crane-cable {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 3px;
+      height: 58px;
+      background: #1e293b;
+      transform-origin: top center;
+      z-index: 11;
+    }
+
+    /* House Block Styles */
+    .house-block {
+      width: 118px;
+      height: 56px;
+      background: #b93829;
+      border-top: 6px solid #f1f5f9;
+      border-left: 6px dashed #f1f5f9;
+      border-right: 6px dashed #f1f5f9;
+      position: relative;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.25);
+    }
+
+    .swinging-block {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .win-box {
+      width: 26px;
+      height: 26px;
+      background: #bae6fd;
+      border: 3px solid #ffffff;
+      position: relative;
+    }
+
+    .win-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      background: #ffffff;
+      transform: translateX(-50%);
+    }
+
+    .win-box::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: #ffffff;
+      transform: translateY(-50%);
+    }
+
+    .flower-box {
+      position: absolute;
+      bottom: -4px;
+      left: -3px;
+      right: -3px;
+      height: 6px;
+      background: #ec4899;
+      border-top: 2px solid #22c55e;
+    }
+
+    /* Stacked Tower Container */
+    .tower-stack {
+      position: absolute;
+      bottom: 34px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      z-index: 8;
+    }
+
+    .base-block {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .house-door {
+      width: 30px;
+      height: 40px;
+      background: #5c2d16;
+      border: 3px solid #f8fafc;
+      border-bottom: none;
+      position: relative;
+    }
+
+    .house-door::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      top: 18px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #facc15;
+    }
+
+    /* Ground & Builder Worker */
+    .grass-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 34px;
+      background: #65a33a;
+      border-top: 3px solid #4d7c2b;
+      z-index: 9;
+    }
+
+    .bush {
+      position: absolute;
+      bottom: 30px;
+      background: #65a33a;
+      border-radius: 50% 50% 0 0;
+      z-index: 7;
+    }
+
+    .worker {
+      position: absolute;
+      bottom: 32px;
+      right: 74px;
+      width: 24px;
+      height: 34px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .worker-hat {
+      width: 20px;
+      height: 9px;
+      background: #facc15;
+      border-radius: 10px 10px 2px 2px;
+    }
+
+    .worker-head {
+      width: 15px;
+      height: 12px;
+      background: #fed7aa;
+      border-radius: 0 0 6px 6px;
+    }
+
+    .worker-body {
+      width: 22px;
+      height: 14px;
+      background: #2563eb;
+      border-radius: 6px 6px 2px 2px;
+    }
+
+    .status-pill {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      z-index: 16;
+    }
+
+    /* Bottom Controls matching screenshot */
+    .controls-deck {
+      background: #14171d;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .top-deck-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .deck-card {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .deck-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+
+    .deck-val {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .br-badge {
+      background: #334155;
+      color: #e2e8f0;
+      font-size: 0.62rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 999px;
+    }
+
+    .cashout-btn {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 10px;
+      color: #94a3b8;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+    }
+
+    .cashout-btn.active {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      border-color: #fef08a;
+      color: #111827;
+    }
+
+    .main-action-panel {
+      background: #21252e;
+      border: 1px solid #2e3440;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .side-control {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .side-control.right {
+      align-items: flex-end;
+    }
+
+    .step-arrows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mini-arrow-btn {
+      width: 24px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #2b303c;
+      color: #cbd5e1;
+      font-size: 0.64rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .big-green-play {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 3px solid #86efac;
+      background: radial-gradient(circle at 35% 30%, #4ade80, #16a34a);
+      color: #ffffff;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(34, 197, 94, 0.45);
+    }
+
+    .big-green-play:active {
+      transform: scale(0.96);
+    }
+
+    .last-win-line {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="mega-shell">
+    <section class="sky-stage" id="skyStage">
+      <div class="mega-logo">MEGA<span>BLOCK</span></div>
+      <div class="status-pill" id="statusBadge">READY</div>
+
+      <div class="cloud cloud-1"></div>
+
+      <!-- Skyline -->
+      <div class="skyline">
+        <div class="sil-bldg" style="width: 32px; height: 74px;"></div>
+        <div class="sil-bldg" style="width: 44px; height: 105px;"></div>
+        <div class="sil-bldg" style="width: 36px; height: 64px;"></div>
+        <div class="sil-bldg" style="width: 52px; height: 95px;"></div>
+        <div class="sil-bldg" style="width: 38px; height: 80px;"></div>
+        <div class="sil-bldg" style="width: 42px; height: 112px;"></div>
+      </div>
+
+      <!-- Left Odd Ladder -->
+      <div class="odd-ladder" id="oddLadder">
+        <div class="ladder-arrow">^</div>
+        <div class="ladder-step" id="lad4">x1.20</div>
+        <div class="ladder-step" id="lad3">x1.14</div>
+        <div class="ladder-step" id="lad2">x1.09</div>
+        <div class="ladder-step" id="lad1">x1.04</div>
+        <div class="ladder-step active" id="lad0">x1.01</div>
+        <div class="ladder-arrow">v</div>
+      </div>
+
+      <!-- Center Big Multiplier -->
+      <div class="center-mult" id="centerMult">1.01x</div>
+
+      <!-- Swinging Crane & Block -->
+      <div class="crane-pivot"></div>
+      <div class="crane-cable" id="craneCable"></div>
+      <div class="house-block swinging-block" id="swingBlock">
+        <div class="win-box"></div>
+        <div class="win-box"><div class="flower-box"></div></div>
+      </div>
+
+      <!-- Stacked House Blocks -->
+      <div class="tower-stack" id="towerStack">
+        <div class="house-block base-block" id="baseBlock">
+          <div class="house-door"></div>
+        </div>
+      </div>
+
+      <!-- Bushes & Worker -->
+      <div class="bush" style="left: 14px; width: 64px; height: 26px;"></div>
+      <div class="bush" style="right: 10px; width: 88px; height: 32px;"></div>
+      <div class="worker">
+        <div class="worker-hat"></div>
+        <div class="worker-head"></div>
+        <div class="worker-body"></div>
+      </div>
+      <div class="grass-ground"></div>
+    </section>
+
+    <section class="controls-deck">
+      <div class="top-deck-row">
+        <div class="deck-card">
+          <span class="deck-label">BALANCE</span>
+          <span class="deck-val"><span class="br-badge">Br</span> <span id="balanceVal">0.00</span></span>
+        </div>
+        <button type="button" class="cashout-btn" id="cashoutBtn" onclick="cashOutMega()">CASHOUT</button>
+      </div>
+
+      <div class="main-action-panel">
+        <div class="action-grid">
+          <div class="side-control">
+            <span class="deck-label">BET</span>
+            <span class="deck-val"><span class="br-badge">Br</span> <span id="betVal">2</span></span>
+          </div>
+
+          <div class="step-arrows">
+            <button type="button" class="mini-arrow-btn" onclick="changeBet(2)">^</button>
+            <button type="button" class="mini-arrow-btn" onclick="changeBet(-2)">v</button>
+          </div>
+
+          <button type="button" class="big-green-play" id="dropPlayBtn" onclick="onPlayOrDrop()">▶</button>
+
+          <div class="step-arrows">
+            <button type="button" class="mini-arrow-btn" onclick="cycleDifficulty(1)">^</button>
+            <button type="button" class="mini-arrow-btn" onclick="cycleDifficulty(-1)">v</button>
+          </div>
+
+          <div class="side-control right">
+            <span class="deck-label">DIFFICULTY</span>
+            <span class="deck-val" id="diffVal">EASY</span>
+          </div>
+        </div>
+
+        <div class="last-win-line">LAST WIN: <span id="lastWinVal">-</span></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var balance = 0.0;
+    var bet = 2;
+    var inRound = false;
+    var floorsStacked = 0;
+    var currentMultiplier = 1.01;
+    var swingAngle = 0;
+    var swingDir = 1;
+    var blockOffsetX = 0;
+    var topBlockOffsetX = 0;
+
+    var DIFFICULTIES = ["EASY", "MEDIUM", "HARD", "HARDCORE"];
+    var diffIdx = 0;
+
+    var LADDER_ODDS = {
+      EASY: [1.01, 1.04, 1.09, 1.14, 1.20],
+      MEDIUM: [1.08, 1.18, 1.32, 1.50, 1.75],
+      HARD: [1.20, 1.45, 1.80, 2.25, 2.90],
+      HARDCORE: [1.44, 1.95, 2.75, 3.90, 5.60]
+    };
+
+    var SWING_SPEEDS = {
+      EASY: 0.032,
+      MEDIUM: 0.044,
+      HARD: 0.056,
+      HARDCORE: 0.068
+    };
+
+    var TOLERANCE_PX = {
+      EASY: 58,
+      MEDIUM: 46,
+      HARD: 34,
+      HARDCORE: 24
+    };
+
+    function setStatus(txt) {
+      var el = document.getElementById("statusBadge");
+      if (el) el.textContent = txt;
+    }
+
+    function getDiffName() {
+      return DIFFICULTIES[diffIdx];
+    }
+
+    function syncUI() {
+      var diff = getDiffName();
+      var odds = LADDER_ODDS[diff];
+
+      document.getElementById("balanceVal").textContent = balance.toFixed(2);
+      document.getElementById("betVal").textContent = String(bet);
+      document.getElementById("diffVal").textContent = diff;
+
+      for (var i = 0; i < 5; i++) {
+        var stepEl = document.getElementById("lad" + i);
+        if (stepEl) {
+          stepEl.textContent = "x" + odds[i].toFixed(2);
+          if (i === Math.min(4, floorsStacked)) {
+            stepEl.classList.add("active");
+          } else {
+            stepEl.classList.remove("active");
+          }
+        }
+      }
+
+      var multIdx = Math.min(4, floorsStacked);
+      currentMultiplier = inRound ? odds[multIdx] : odds[0];
+      document.getElementById("centerMult").
+      textContent = currentMultiplier.toFixed(2) + "x";
+
+      var coBtn = document.getElementById("cashoutBtn");
+      if (inRound && floorsStacked > 0) {
+        coBtn.classList.add("active");
+        coBtn.textContent = "CASHOUT " + (bet * currentMultiplier).toFixed(2);
+      } else {
+        coBtn.classList.remove("active");
+        coBtn.textContent = "CASHOUT";
+      }
+    }
+
+    function changeBet(delta) {
+      if (inRound) return;
+      bet = Math.max(2, Math.min(500, bet + delta));
+      syncUI();
+    }
+
+    function cycleDifficulty(dir) {
+      if (inRound) return;
+      diffIdx = (diffIdx + dir + DIFFICULTIES.length) % DIFFICULTIES.length;
+      syncUI();
+    }
+
+    function resetTower() {
+      floorsStacked = 0;
+      topBlockOffsetX = 0;
+      var stack = document.getElementById("towerStack");
+      stack.innerHTML =
+        '<div class="house-block base-block" id="baseBlock"><div class="house-door"></div></div>';
+    }
+
+    function addStackedFloor(offsetX) {
+      var stack = document.getElementById("towerStack");
+      // Keep visible stack height clean (max 4 floors above base)
+      if (stack.children.length >= 5) {
+        stack.removeChild(stack.children[1]);
+      }
+      var floor = document.createElement("div");
+      floor.className = "house-block";
+      floor.style.transform = "translateX(" + offsetX.toFixed(1) + "px)";
+      floor.innerHTML =
+        '<div style="display:flex;justify-content:center;align-items:center;gap:10px;height:100%;">' +
+        '<div class="win-box"></div>' +
+        '<div class="win-box"><div class="flower-box"></div></div>' +
+        "</div>";
+      stack.appendChild(floor);
+    }
+
+    function onPlayOrDrop() {
+      var diff = getDiffName();
+      var odds = LADDER_ODDS[diff];
+
+      if (!inRound) {
+        if (bet > balance) {
+          setStatus("NO BALANCE");
+          return;
+        }
+        balance -= bet;
+        inRound = true;
+        resetTower();
+        setStatus("DROP");
+        syncUI();
+        return;
+      }
+
+      // Evaluate alignment of swinging block against top block
+      var misalignment = Math.abs(blockOffsetX - topBlockOffsetX);
+      var maxAllowed = TOLERANCE_PX[diff];
+
+      if (misalignment <= maxAllowed) {
+        floorsStacked += 1;
+        topBlockOffsetX = blockOffsetX * 0.45;
+        addStackedFloor(topBlockOffsetX);
+        var multIdx = Math.min(4, floorsStacked);
+        currentMultiplier = odds[multIdx];
+        setStatus("x" + currentMultiplier.toFixed(2));
+        syncUI();
+      } else {
+        inRound = false;
+        setStatus("MISSED");
+        document.getElementById("lastWinVal").textContent = "0.00";
+        syncUI();
+        setTimeout(function () {
+          resetTower();
+          setStatus("READY");
+          syncUI();
+        }, 850);
+      }
+    }
+
+    function cashOutMega() {
+      if (!inRound || floorsStacked <= 0) return;
+      var winAmount = bet * currentMultiplier;
+      balance += winAmount;
+      inRound = false;
+      document.getElementById("lastWinVal").textContent = "Br " + winAmount.toFixed(2);
+      setStatus("+" + winAmount.toFixed(2));
+      syncUI();
+      setTimeout(function () {
+        resetTower();
+        setStatus("READY");
+        syncUI();
+      }, 850);
+    }
+
+    function animateSwing() {
+      var diff = getDiffName();
+      var spd = SWING_SPEEDS[diff] || 0.032;
+      swingAngle += spd * swingDir;
+      if (swingAngle > 1.15) {
+        swingAngle = 1.15;
+        swingDir = -1;
+      } else if (swingAngle < -1.15) {
+        swingAngle = -1.15;
+        swingDir = 1;
+      }
+
+      blockOffsetX = Math.sin(swingAngle) * 95;
+      var deg = (swingAngle * 16).toFixed(1);
+
+      var cable = document.getElementById("craneCable");
+      var block = document.getElementById("swingBlock");
+
+      if (cable) {
+        cable.style.transform = "translateX(-50%) rotate(" + (-deg) + "deg)";
+      }
+      if (block) {
+        block.style.transform =
+          "translateX(calc(-50% + " + blockOffsetX.toFixed(1) + "px)) rotate(" + (deg * 0.35).toFixed(1) + "deg)";
+      }
+      requestAnimationFrame(animateSwing);
+    }
+
+    syncUI();
+    requestAnimationFrame(animateSwing);
+  </script>
+</body>
+</html>

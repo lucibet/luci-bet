@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROULETTE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #090d14; color: #fff; display: flex; justify-content: center; padding: 8px; }
+    .box { width: 100%; max-width: 440px; background: #121722; border: 1px solid #2b364b; border-radius: 10px; padding: 10px; }
+    button { cursor: pointer; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #232d40; }
+    .brand { font-weight: 900; font-size: 16px; }
+    .bal { background: #1c2536; padding: 5px 10px; border-radius: 6px; font-weight: 900; font-size: 13px; }
+    .spin-top { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 800; }
+    .info { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #232d40; gap: 6px; }
+    .sec-box { font-size: 15px; font-weight: 900; color: #38bdf8; }
+    .hist { display: flex; gap: 4px; max-width: 150px; overflow-x: auto; }
+    .h-item { padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 900; color: #fff; }
+    .red-bg { background: #e11d48; color: #fff; }
+    .blk-bg { background: #1e293b; color: #fff; border: 1px solid #475569; }
+    .grn-bg { background: #16a34a; color: #fff; }
+    .ctrl { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+    .st { font-size: 12px; font-weight: 800; color: #facc15; }
+    .sbtn { background: #1c2536; color: #fff; border: 1px solid #334155; padding: 4px 8px; border-radius: 5px; font-size: 11px; font-weight: 800; }
+    .zero-b { width: 100%; height: 34px; background: #16a34a; color: #fff; border: 1px solid #4ade80; border-radius: 5px; font-weight: 900; font-size: 14px; margin-bottom: 6px; position: relative; }
+    .area { display: flex; gap: 6px; }
+    .nums { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .num-b { height: 30px; border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; font-weight: 900; font-size: 13px; color: #fff; position: relative; }
+    .side { width: 76px; display: flex; flex-direction: column; gap: 4px; }
+    .side-b { flex: 1; min-height: 54px; background: #1c2536; color: #fff; border: 1px solid #334155; border-radius: 4px; font-weight: 900; font-size: 11px; position: relative; }
+    .c21-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+    .c21-b { height: 28px; background: #1c2536; color: #fff; border: 1px solid #334155; border-radius: 4px; font-weight: 900; font-size: 12px; position: relative; }
+    .badge { position: absolute; top: 1px; right: 2px; background: #facc15; color: #000; font-size: 10px; font-weight: 900; padding: 0 3px; border-radius: 3px; }
+    .chips { display: flex; justify-content: space-between; gap: 6px; background: #182030; padding: 8px; border-radius: 8px; margin-top: 8px; }
+    .chip-b { width: 42px; height: 42px; border-radius: 50%; border: 2px dashed #fff; color: #fff; font-weight: 900; font-size: 12px; }
+    .chip-sel { outline: 3px solid #facc15; transform: scale(1.08); }
+    .place-b { width: 100%; margin-top: 8px; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 900; }
+    .pop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 999; align-items: center; justify-content: center; flex-direction: column; gap: 10px; }
+    .pop.show { display: flex; }
+    .wheel-wrap { width: 220px; height: 220px; border-radius: 50%; border: 6px solid #38bdf8; display: flex; align-items: center; justify-content: center; background: #0f172a; transition: transform 1.8s ease-out; }
+    .wheel-txt { font-size: 32px; font-weight: 900; color: #facc15; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+        <div class="brand">ROULETTE</div>
+      <div class="bal"><span id="bal">0.00</span> ETB</div>
+      <button type="button" class="spin-top" onclick="doSpin()">Spin</button>
+    </div>
+
+    <div class="info">
+      <div>
+        <div style="font-size:11px;color:#94a3b8;">Total bets</div>
+        <div style="font-size:13px;font-weight:900;">1.22k ETB</div>
+      </div>
+      <div class="sec-box"><span id="sec">20</span> Sec</div>
+      <div class="hist" id="hist"></div>
+    </div>
+
+    <div class="ctrl">
+      <div class="st" id="st">Chip: 30</div>
+      <div>
+        <button type="button" class="sbtn" onclick="doUndo()">Undo</button>
+        <button type="button" class="sbtn" onclick="doRebet()">Rebet</button>
+        <button type="button" class="sbtn" onclick="doClear()">Clear</button>
+      </div>
+    </div>
+
+    <button type="button" class="zero-b" onclick="addBet('N0')">0<span class="badge" id="b-N0" style="display:none"></span></button>
+
+    <div class="area">
+      <div class="nums" id="nums"></div>
+      <div class="side">
+        <button type="button" class="side-b" onclick="addBet('LOW')">1 TO 18<span class="badge" id="b-LOW" style="display:none"></span></button>
+        <button type="button" class="side-b" onclick="addBet('EVEN')">EVEN<span class="badge" id="b-EVEN" style="display:none"></span></button>
+        <button type="button" class="side-b red-bg" onclick="addBet('RED')">RED<span class="badge" id="b-RED" style="display:none"></span></button>
+        <button type="button" class="side-b blk-bg" onclick="addBet('BLK')">BLK<span class="badge" id="b-BLK" style="display:none"></span></button>
+        <button type="button" class="side-b" onclick="addBet('ODD')">ODD<span class="badge" id="b-ODD" style="display:none"></span></button>
+        <button type="button" class="side-b" onclick="addBet('HIGH')">19 TO 36<span class="badge" id="b-HIGH" style="display:none"></span></button>
+      </div>
+    </div>
+
+    <div class="c21-row">
+      <button type="button" class="c21-b" onclick="addBet('C1')">2:1<span class="badge" id="b-C1" style="display:none"></span></button>
+      <button type="button" class="c21-b" onclick="addBet('C2')">2:1<span class="badge" id="b-C2" style="display:none"></span></button>
+      <button type="button" class="c21-b" onclick="addBet('C3')">2:1<span class="badge" id="b-C3" style="display:none"></span></button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <button type="button" class="place-b" onclick="placeAndSpin()">Place bet (<span id="stageSum">0</span> ETB)</button>
+  </div>
+
+  <div class="pop" id="pop">
+    <div style="font-size:20px;font-weight:900;" id="popTitle">Rolling...</div>
+    <div class="wheel-wrap" id="wheelWrap">
+      <div class="wheel-txt" id="popNum">--</div>
+    </div>
+  </div>
+
+  <script>
+    var REDS = [1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+    var CHIPS = [
+      { v: 30,  c: "#eab308" },
+      { v: 40,  c: "#9333ea" },
+      { v: 50,  c: "#2563eb" },
+      { v: 63,  c: "#16a34a" },
+      { v: 75,  c: "#f97316" },
+      { v: 100, c: "#db2777" }
+    ];
+
+    var bal = 0;
+    var chip = 30;
+    var staged = {};
+    var placed = {};
+    var prev = {};
+    var stack = [];
+    var hist = [8,26,17,25,16,1];
+    var sec = 20;
+    var spinning = false;
+    var rot = 0;
+
+    function isR(n) { return REDS.indexOf(n) !== -1; }
+    function cCls(n) { return n === 0 ? "grn-bg" : (isR(n) ? "red-bg" : "blk-bg"); }
+
+    function totalStaged() {
+      var s = 0;
+      for (var k in staged) if (staged.hasOwnProperty(k)) s += staged[k];
+      return s;
+    }
+
+    function drawNums() {
+      var out = "";
+      for (var n = 1; n <= 36; n++) {
+        out += '<button type="button" class="num-b ' + cCls(n) + '" onclick="addBet(\'N' + n + '\')">' + n + '<span class="badge" id="b-N' + n + '" style="display:none"></span></button>';
+      }
+      document.getElementById("nums").innerHTML = out;
+    }
+
+    function drawChips() {
+      var out = "";
+      for (var i = 0; i < CHIPS.length; i++) {
+        var x = CHIPS[i];
+        out += '<button type="button" class="chip-b' + (x.v === chip ? " chip-sel" : "") + '" style="background:' + x.c + '" onclick="pickChip(' + x.v + ')">' + x.v + '</button>';
+      }
+      document.getElementById("chips").innerHTML = out;
+    }
+
+    function drawHist() {
+      var out = "";
+      for (var i = 0; i < hist.length; i++) {
+        var n = hist[i];
+        out += '<span class="h-item ' + cCls(n) + '">' + n + '</span>';
+      }
+      document.getElementById("hist").innerHTML = out;
+    }
+
+    function refresh(msg) {
+      document.getElementById("bal").innerHTML = bal.toFixed(2);
+      document.getElementById("sec").innerHTML = sec;
+      document.getElementById("stageSum").innerHTML = totalStaged();
+      if (msg) document.getElementById("st").innerHTML = msg;
+
+      var keys = ["N0","C1","C2","C3","LOW","EVEN","RED","BLK","ODD","HIGH"];
+      for (var i = 1; i <= 36; i++) keys.push("N" + i);
+      for (var j = 0; j < keys.length; j++) {
+        var k = keys[j];
+        var el = document.getElementById("b-" + k);
+        if (!el) continue;
+        var v = (staged[k]  0) + (placed[k]  0);
+        if (v > 0) { el.style.display = "inline-block"; el.innerHTML = v; }
+        else { el.style.display = "none"; }
+      }
+      drawHist();
+    }
+
+    function pickChip(v) {
+      chip = v;
+      drawChips();
+      refresh("Chip: " + chip);
+    }
+
+    function addBet(k) {
+      if (spinning) return;
+      staged[k] = (staged[k] || 0) + chip;
+      stack.push({ k: k, a: chip });
+      refresh("+" + chip + " -> " + k);
+    }
+
+    function doUndo() {
+      if (spinning || !stack.length) return;
+      var item = stack.pop();
+      staged[item.k] = (staged[item.k] || 0) - item.a;
+      if (staged[item.k] <= 0) delete staged[item.k];
+      refresh("Undo");
+    }
+
+    function doRebet() {
+      if (spinning) return;
+      for (var k in prev) if (prev.hasOwnProperty(k)) staged[k] = (staged[k] || 0) + prev[k];
+      refresh("Rebet");
+    }
+
+    function doClear() {
+      if (spinning) return;
+      staged = {};
+      stack = [];
+      refresh("Cleared");
+    }
+
+    function placeAndSpin() {
+      if (spinning) return;
+      var tot = totalStaged();
+      if (tot > 0 && tot <= bal) {
+        bal = Number((bal - tot).toFixed(2));
+        prev = {};
+        for (var k in staged) {
+          if (staged.hasOwnProperty(k)) {
+            placed[k] = (placed[k] || 0) + staged[k];
+            prev[k] = staged[k];
+          }
+        }
+        staged = {};
+        stack = [];
+      }
+      doSpin();
+    }
+
+    function doSpin() {
+      if (spinning) return;
+      spinning = true;
+      refresh("Rolling...");
+
+      var pop = document.getElementById("pop");
+      var wrap = document.getElementById("wheelWrap");
+      var popTitle = document.getElementById("popTitle");
+      var popNum = document.getElementById("popNum");
+      popTitle.innerHTML = "Rolling...";
+      popNum.innerHTML = "--";
+      pop.className = "pop show";
+
+      rot += 720;
+      wrap.style.transform = "rotate(" + rot + "deg)";
+
+      var tick = setInterval(function () {
+        popNum.innerHTML = Math.floor(Math.random() * 37);
+      }, 90);
+
+      setTimeout(function () {
+        clearInterval(tick);
+        var winN = Math.floor(Math.random() * 37);
+        popTitle.innerHTML = "Result";
+        popNum.innerHTML = winN;
+        hist.unshift(winN);
+        if (hist.length > 10) hist.pop();
+
+        setTimeout(function () {
+          pop.className = "pop";
+          placed = {};
+          staged = {};
+          stack = [];
+          sec = 20;
+          spinning = false;
+          refresh("Chip: " + chip);
+        }, 1000);
+      }, 1800);
+    }
+
+    setInterval(function () {
+      if (spinning) return;
+      sec = sec - 1;
+      if (sec <= 0) {
+        sec = 0;
+        refresh("Rolling...");
+        doSpin();
+      } else {
+        refresh();
+      }
+    }, 1000);
+
+    drawNums();
+    drawChips();
+    refresh("Chip: 30");
+  </script>
+</body>
+</html>
