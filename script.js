@@ -1,17 +1,17 @@
 // ==================== 1. YOUR EXACT 12 FUNCTIONAL GAMES ====================
 // Exact folder names for VS Code: Keno, Aviator, Bingo, Cards, Chicken, MegaBlock, AviaMaster, Hit, RabbitRoad, Mines, FishRoad, Penalty
 const activeGames = [
-    { name: "keno", folder: "Keno", sub: "100X LUCKY BALLS", c1: "#e53935", c2: "#3b0505", theme: "keno" },
+    { name: "Keno", folder: "Keno", sub: "100X LUCKY BALLS", c1: "#e53935", c2: "#3b0505", theme: "keno" },
     { name: "aviator", folder: "aviator", sub: "187X CRASH FLY", c1: "#d50000", c2: "#240204", theme: "aviator" },
     { name: "bingo", folder: "bingo", sub: "MEGA JACKPOT", c1: "#1e88e5", c2: "#051938", theme: "bingo" },
     { name: "cards", folder: "cards", sub: "HIGH LOW VIP", c1: "#2e7d32", c2: "#062109", theme: "cards" },
     { name: "chicken", folder: "chicken", sub: "CROSS & WIN 50X", c1: "#ec407a", c2: "#3b0518", theme: "chicken" },
-    { name: "megablock", folder: "megaBlock", sub: "SUPER MULTIPLIER", c1: "#8e24aa", c2: "#1e042b", theme: "blocks" },
-    { name: "aviamaster", folder: "aviaMaster", sub: "SKY ACE 250X", c1: "#00acc1", c2: "#02262b", theme: "aviamaster" },
+    { name: "megablock", folder: "megablock", sub: "SUPER MULTIPLIER", c1: "#8e24aa", c2: "#1e042b", theme: "blocks" },
+    { name: "aviamaster", folder: "aviamaster", sub: "SKY ACE 250X", c1: "#00acc1", c2: "#02262b", theme: "aviamaster" },
     { name: "Hit", folder: "Hit", sub: "INSTANT STRIKE", c1: "#f4511e", c2: "#360b02", theme: "hit" },
-    { name: "rabbitroad", folder: "rabbitRoad", sub: "MEGAWAYS 500X", c1: "#43a047", c2: "#08260a", theme: "rabbit" },
+    { name: "rabbitroad", folder: "rabbitroad", sub: "MEGAWAYS 500X", c1: "#43a047", c2: "#08260a", theme: "rabbit" },
     { name: "mines", folder: "mines", sub: "DIAMONDS & BOMBS", c1: "#3949ab", c2: "#080c2e", theme: "mines" },
-    { name: "fishroad", folder: "fishRoad", sub: "WILD OCEAN WIN", c1: "#039be5", c2: "#012138", theme: "fish" },
+    { name: "fishroad", folder: "fishroad", sub: "WILD OCEAN WIN", c1: "#039be5", c2: "#012138", theme: "fish" },
     { name: "penalty", folder: "penalty", sub: "SHOOTOUT PRO", c1: "#00897b", c2: "#02241f", theme: "penalty" }
 ];
 
